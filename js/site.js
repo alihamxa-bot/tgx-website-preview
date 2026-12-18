@@ -27,6 +27,13 @@
     if (!rc) return null;
     try { return await rc.g.execute(rc.key, { action: 'contactUs' }); } catch { return null; }
   }
+  // Preview workaround: runtime.js hydration can insert the contact form without its submit listener, which makes
+  // the browser do a native GET with the fields in the URL. Route the submit to the form's own handler instead.
+  root.addEventListener('submit', e => {
+    const f = e.target;
+    if (e.defaultPrevented || (f.__on && f.__on.submit)) return;
+    if (f.__h && f.__h.submit) f.__h.submit(e); else e.preventDefault();
+  });
   root.addEventListener('focusin', e => { if (e.target.closest && e.target.closest('#start form')) loadRecaptcha(); });
 
   const MARKET = page.market === 'sa' ? { code: 'SA', prefix: '+966 ' } : { code: 'AE', prefix: '+971 ' };
