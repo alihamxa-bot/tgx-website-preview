@@ -32,7 +32,8 @@
   root.addEventListener('submit', e => {
     const f = e.target;
     if (e.defaultPrevented || (f.__on && f.__on.submit)) return;
-    if (f.__h && f.__h.submit) f.__h.submit(e); else e.preventDefault();
+    e.preventDefault();
+    if (f.__h && f.__h.submit) f.__h.submit({ preventDefault() {}, target: f, currentTarget: f });
   });
   root.addEventListener('focusin', e => { if (e.target.closest && e.target.closest('#start form')) loadRecaptcha(); });
 
